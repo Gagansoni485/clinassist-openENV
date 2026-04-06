@@ -353,13 +353,25 @@ def openenv_info():
 # ── Frontend serving ──────────────────────────────────────────────────────────
 _FRONTEND = os.path.dirname(os.path.abspath(__file__))
 frontend_static = os.path.join(_FRONTEND, "static")
+
+# Serve React build files if they exist
 if os.path.exists(frontend_static):
     app.mount("/static", StaticFiles(directory=frontend_static), name="static")
+    
+    # Serve React app at root
+    @app.get("/", response_class=HTMLResponse)
+    def serve_react_app():
+        index_path = os.path.join(frontend_static, "index.html")
+        if os.path.exists(index_path):
+            with open(index_path, encoding='utf-8') as f:
+                return HTMLResponse(content=f.read(), status_code=200)
+        return HTMLResponse("<h1>Frontend not found</h1>", status_code=404)
 
+# Serve backend UI (original index.html) at /ui
 @app.get("/ui", response_class=HTMLResponse)
 def ui():
     idx = os.path.join(_FRONTEND, "index.html")
     if os.path.exists(idx):
         with open(idx, encoding='utf-8') as f:
             return HTMLResponse(content=f.read(), status_code=200)
-    return HTMLResponse("<h1>Frontend not found. Make sure index.html exists in the files folder.</h1>", status_code=404)
+    return HTMLResponse("<h1>Backend UI not found. Make sure index.html exists in the files folder.</h1>", status_code=404)

@@ -2,8 +2,9 @@ import { useEffect } from "react";
 
 export default function Interactive() {
   useEffect(() => {
-    // Redirect to the FastAPI backend's interactive UI
-    window.location.href = "http://localhost:7860/ui";
+    // Redirect to the backend's interactive UI
+    // Use relative path so it works on any domain (localhost or HF Space)
+    window.location.href = "/ui";
   }, []);
 
   return (

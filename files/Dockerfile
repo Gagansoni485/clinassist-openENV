@@ -2,9 +2,14 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
+# Install Node.js for building React app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    nodejs \
+    npm \
     && rm -rf /var/lib/apt/lists/*
 
+# Copy Python requirements and install
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
@@ -16,7 +21,20 @@ COPY openenv.yaml .
 COPY patients.json .
 COPY index.html .
 
-# Create memory directory — required for MemorySystem persistence
+# Copy React frontend
+COPY clinassist/clinassist ./frontend
+
+# Build React app
+WORKDIR /app/frontend
+RUN npm install && npm run build
+
+# Move back to app directory
+WORKDIR /app
+
+# Copy built React files to static folder
+RUN mkdir -p static && cp -r frontend/dist/* static/
+
+# Create memory directory
 RUN mkdir -p memory
 
 EXPOSE 7860
