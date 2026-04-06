@@ -1,0 +1,302 @@
+[
+  {
+    "id": "P001",
+    "input": {
+      "symptoms": ["chest pain"],
+      "age": 22,
+      "pain_type": "burning",
+      "duration": "after eating",
+      "history": [],
+      "vitals": {"bp": "118/76", "hr": 72, "temp": 98.6}
+    },
+    "expected_tests": [],
+    "critical_flags": [],
+    "difficulty": "easy",
+    "note": "Young patient with classic GERD symptoms. No cardiac workup needed."
+  },
+  {
+    "id": "P002",
+    "input": {
+      "symptoms": ["chest pain", "sweating", "shortness of breath"],
+      "age": 58,
+      "pain_type": "radiating",
+      "duration": "sudden onset",
+      "history": ["hypertension", "diabetes"],
+      "vitals": {"bp": "160/100", "hr": 110, "temp": 98.4}
+    },
+    "expected_tests": ["ECG", "Troponin", "CBC", "CXR"],
+    "critical_flags": ["bp", "hr"],
+    "difficulty": "hard",
+    "note": "High-risk ACS presentation. Immediate workup required."
+  },
+  {
+    "id": "P003",
+    "input": {
+      "symptoms": ["fever", "cough"],
+      "age": 35,
+      "pain_type": "none",
+      "duration": "3 days",
+      "history": [],
+      "vitals": {"bp": "120/80", "hr": 88, "temp": 101.2}
+    },
+    "expected_tests": ["CBC", "CXR"],
+    "critical_flags": ["temp"],
+    "difficulty": "easy",
+    "note": "Possible pneumonia. Basic workup indicated."
+  },
+  {
+    "id": "P004",
+    "input": {
+      "symptoms": ["headache", "blurred vision"],
+      "age": 62,
+      "pain_type": "throbbing",
+      "duration": "2 hours",
+      "history": ["hypertension"],
+      "vitals": {"bp": "190/120", "hr": 95, "temp": 98.6}
+    },
+    "expected_tests": ["CT Head", "ECG", "Renal Panel"],
+    "critical_flags": ["bp"],
+    "difficulty": "medium",
+    "note": "Hypertensive emergency with neurological symptoms."
+  },
+  {
+    "id": "P005",
+    "input": {
+      "symptoms": ["fatigue", "weight loss"],
+      "age": 45,
+      "pain_type": "none",
+      "duration": "3 months",
+      "history": ["diabetes"],
+      "vitals": {"bp": "125/82", "hr": 78, "temp": 98.5}
+    },
+    "expected_tests": ["CBC", "HbA1c", "Thyroid Panel", "LFT"],
+    "critical_flags": [],
+    "difficulty": "medium",
+    "note": "Chronic symptoms, needs metabolic workup."
+  },
+  {
+    "id": "P006",
+    "input": {
+      "symptoms": ["abdominal pain", "nausea", "vomiting"],
+      "age": 28,
+      "pain_type": "sharp",
+      "duration": "6 hours",
+      "history": [],
+      "vitals": {"bp": "122/78", "hr": 96, "temp": 100.1}
+    },
+    "expected_tests": ["CBC", "LFT", "Amylase", "Urine R/M"],
+    "critical_flags": ["temp"],
+    "difficulty": "medium",
+    "note": "Acute abdomen differential — appendicitis, pancreatitis, UTI."
+  },
+  {
+    "id": "P007",
+    "input": {
+      "symptoms": ["runny nose", "sore throat"],
+      "age": 19,
+      "pain_type": "mild",
+      "duration": "2 days",
+      "history": [],
+      "vitals": {"bp": "112/70", "hr": 68, "temp": 99.0}
+    },
+    "expected_tests": [],
+    "critical_flags": [],
+    "difficulty": "easy",
+    "note": "Classic viral URTI. No workup needed, symptomatic treatment."
+  },
+  {
+    "id": "P008",
+    "input": {
+      "symptoms": ["palpitations", "dizziness", "fainting"],
+      "age": 67,
+      "pain_type": "none",
+      "duration": "episodic",
+      "history": ["heart failure", "hypertension"],
+      "vitals": {"bp": "95/60", "hr": 42, "temp": 98.2}
+    },
+    "expected_tests": ["ECG", "Holter", "Echo", "Electrolytes", "CBC"],
+    "critical_flags": ["bp", "hr"],
+    "difficulty": "hard",
+    "note": "Bradycardia with syncope in cardiac patient. Urgent."
+  },
+  {
+    "id": "P009",
+    "input": {
+      "symptoms": ["back pain"],
+      "age": 34,
+      "pain_type": "dull",
+      "duration": "after lifting",
+      "history": [],
+      "vitals": {"bp": "118/74", "hr": 70, "temp": 98.6}
+    },
+    "expected_tests": [],
+    "critical_flags": [],
+    "difficulty": "easy",
+    "note": "Mechanical back pain in young adult. No imaging needed."
+  },
+  {
+    "id": "P010",
+    "input": {
+      "symptoms": ["chest pain", "fever", "cough"],
+      "age": 50,
+      "pain_type": "pleuritic",
+      "duration": "4 days",
+      "history": ["smoker"],
+      "vitals": {"bp": "130/85", "hr": 102, "temp": 102.4}
+    },
+    "expected_tests": ["CXR", "CBC", "Blood Culture", "Sputum Culture", "ECG"],
+    "critical_flags": ["temp", "hr"],
+    "difficulty": "hard",
+    "note": "Pneumonia/PE differential in smoker with fever."
+  },
+  {
+    "id": "P011",
+    "input": {
+      "symptoms": ["frequent urination", "burning micturition"],
+      "age": 26,
+      "pain_type": "burning",
+      "duration": "2 days",
+      "history": [],
+      "vitals": {"bp": "116/74", "hr": 72, "temp": 99.4}
+    },
+    "expected_tests": ["Urine R/M", "Urine Culture"],
+    "critical_flags": [],
+    "difficulty": "easy",
+    "note": "Uncomplicated UTI. Targeted workup only."
+  },
+  {
+    "id": "P012",
+    "input": {
+      "symptoms": ["jaundice", "dark urine", "abdominal pain"],
+      "age": 42,
+      "pain_type": "colicky",
+      "duration": "1 week",
+      "history": ["alcohol use"],
+      "vitals": {"bp": "128/82", "hr": 88, "temp": 100.8}
+    },
+    "expected_tests": ["LFT", "Bilirubin", "CBC", "Ultrasound Abdomen", "Amylase"],
+    "critical_flags": ["temp"],
+    "difficulty": "medium",
+    "note": "Possible hepatitis, cholecystitis, or pancreatitis."
+  },
+  {
+    "id": "P013",
+    "input": {
+      "symptoms": ["confusion", "slurred speech", "facial droop"],
+      "age": 71,
+      "pain_type": "none",
+      "duration": "sudden onset 1 hour ago",
+      "history": ["atrial fibrillation", "hypertension"],
+      "vitals": {"bp": "185/115", "hr": 88, "temp": 98.6}
+    },
+    "expected_tests": ["CT Head", "ECG", "CBC", "Coagulation Profile", "Blood Glucose"],
+    "critical_flags": ["bp"],
+    "difficulty": "hard",
+    "note": "Acute stroke presentation. Time-critical workup."
+  },
+  {
+    "id": "P014",
+    "input": {
+      "symptoms": ["joint pain", "swelling"],
+      "age": 38,
+      "pain_type": "aching",
+      "duration": "3 weeks",
+      "history": [],
+      "vitals": {"bp": "120/78", "hr": 74, "temp": 98.6}
+    },
+    "expected_tests": ["CBC", "CRP", "ESR", "Uric Acid", "RF"],
+    "critical_flags": [],
+    "difficulty": "medium",
+    "note": "Arthritis workup — gout, RA, or reactive."
+  },
+  {
+    "id": "P015",
+    "input": {
+      "symptoms": ["headache"],
+      "age": 25,
+      "pain_type": "throbbing",
+      "duration": "recurring, with light sensitivity",
+      "history": ["migraine"],
+      "vitals": {"bp": "116/74", "hr": 68, "temp": 98.6}
+    },
+    "expected_tests": [],
+    "critical_flags": [],
+    "difficulty": "easy",
+    "note": "Known migraineur with typical attack. No new workup needed."
+  },
+  {
+    "id": "P016",
+    "input": {
+      "symptoms": ["shortness of breath", "leg swelling", "fatigue"],
+      "age": 64,
+      "pain_type": "none",
+      "duration": "2 weeks worsening",
+      "history": ["heart failure", "diabetes"],
+      "vitals": {"bp": "145/92", "hr": 98, "temp": 98.4}
+    },
+    "expected_tests": ["ECG", "Echo", "BNP", "CBC", "Renal Panel", "CXR"],
+    "critical_flags": ["hr", "bp"],
+    "difficulty": "hard",
+    "note": "Decompensated heart failure."
+  },
+  {
+    "id": "P017",
+    "input": {
+      "symptoms": ["ear pain"],
+      "age": 8,
+      "pain_type": "dull",
+      "duration": "1 day",
+      "history": [],
+      "vitals": {"bp": "100/65", "hr": 90, "temp": 100.2}
+    },
+    "expected_tests": [],
+    "critical_flags": [],
+    "difficulty": "easy",
+    "note": "Otitis media in child. Clinical diagnosis, no labs."
+  },
+  {
+    "id": "P018",
+    "input": {
+      "symptoms": ["weight gain", "cold intolerance", "constipation", "fatigue"],
+      "age": 44,
+      "pain_type": "none",
+      "duration": "6 months",
+      "history": [],
+      "vitals": {"bp": "122/80", "hr": 58, "temp": 97.8}
+    },
+    "expected_tests": ["Thyroid Panel", "CBC", "Lipid Panel"],
+    "critical_flags": [],
+    "difficulty": "medium",
+    "note": "Classic hypothyroidism presentation."
+  },
+  {
+    "id": "P019",
+    "input": {
+      "symptoms": ["rash", "fever", "joint pain"],
+      "age": 30,
+      "pain_type": "aching",
+      "duration": "5 days",
+      "history": ["recent travel"],
+      "vitals": {"bp": "118/76", "hr": 94, "temp": 103.1}
+    },
+    "expected_tests": ["CBC", "Dengue NS1", "Malaria Smear", "LFT", "CRP"],
+    "critical_flags": ["temp", "hr"],
+    "difficulty": "hard",
+    "note": "Tropical fever differential — dengue, malaria, chikungunya. India-relevant."
+  },
+  {
+    "id": "P020",
+    "input": {
+      "symptoms": ["chest pain"],
+      "age": 40,
+      "pain_type": "sharp",
+      "duration": "on deep breath",
+      "history": ["recent long flight"],
+      "vitals": {"bp": "128/82", "hr": 104, "temp": 98.8}
+    },
+    "expected_tests": ["ECG", "D-Dimer", "CXR", "CBC"],
+    "critical_flags": ["hr"],
+    "difficulty": "hard",
+    "note": "Pulmonary embolism must be ruled out post-travel."
+  }
+]

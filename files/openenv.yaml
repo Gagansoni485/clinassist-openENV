@@ -1,0 +1,66 @@
+name: clinassist-openenv
+version: "2.0.0"
+description: >
+  ClinAssist simulates clinical EHR decision-support workflows.
+  An AI agent learns to suggest lab tests, flag critical values,
+  and generate clinical notes — replacing hours of physician documentation.
+author: ClinAssist Team
+license: MIT
+homepage: https://huggingface.co/spaces/your-username/clinassist-openenv
+space_url: https://huggingface.co/spaces/your-username/clinassist-openenv
+tags: [openenv, healthcare, ehr, clinical-decision-support, real-world]
+
+tasks:
+  - id: 1
+    name: Lab Test Suggestion
+    description: Suggest minimum necessary lab tests. Penalizes over-testing.
+    reward_range: [0.0, 1.0]
+    grader: deterministic
+  - id: 2
+    name: Critical Value Flagging
+    description: Flag dangerously abnormal lab results. Scored via F1.
+    reward_range: [0.0, 1.0]
+    grader: deterministic
+  - id: 3
+    name: Clinical Note Generation
+    description: Write a structured clinical note with 4 required sections.
+    reward_range: [0.0, 1.0]
+    grader: rubric-based
+
+observation_space:
+  type: object
+  fields:
+    task_id: integer
+    patient: {symptoms: array, age: integer, pain_type: string,
+              duration: string, history: array, vitals: object}
+    lab_results: object
+    step_number: integer
+    memory_hint: string
+    episode_done: boolean
+
+action_space:
+  type: object
+  fields:
+    suggested_tests: array[string]
+    critical_flags: array[string]
+    clinical_note: string
+
+reward:
+  type: float
+  range: [0.0, 1.0]
+  shape: dense
+  notes: >
+    Partial credit at every step. Over-testing and under-testing both
+    penalized. Critical misses penalized heavily via recall.
+
+endpoints:
+  reset:  POST /reset
+  step:   POST /step
+  state:  GET  /state
+
+runtime:
+  python: ">=3.10"
+  framework: fastapi
+  docker: true
+  hf_space: true
+  port: 7860

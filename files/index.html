@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinAssist — Clinical AI Environment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080c10;
+  --bg2:      #0d1318;
+  --bg3:      #111820;
+  --surface:  #141c24;
+  --card:     #192230;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.12);
+  --text:     #e8edf2;
+  --text2:    #8fa3b3;
+  --text3:    #4d6070;
+  --accent:   #00d4aa;
+  --accent2:  #007a62;
+  --accent-g: rgba(0,212,170,0.08);
+  --red:      #ff5757;
+  --red-g:    rgba(255,87,87,0.08);
+  --amber:    #f5a623;
+  --amber-g:  rgba(245,166,35,0.08);
+  --blue:     #4da6ff;
+  --blue-g:   rgba(77,166,255,0.08);
+  --mono:     'JetBrains Mono', monospace;
+  --serif:    'Instrument Serif', serif;
+  --sans:     'Syne', sans-serif;
+  --r:        8px;
+  --r2:       12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* grain overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 999; opacity: 0.4;
+}
+
+/* ── scrollbar ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ── Header ── */
+header {
+  height: 52px;
+  background: rgba(8,12,16,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+  position: sticky; top: 0; z-index: 100;
+}
+
+.logo {
+  display: flex; align-items: center; gap: 10px;
+}
+
+.logo-icon {
+  width: 28px; height: 28px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--accent);
+  box-shadow: 0 0 12px rgba(0,212,170,0.2);
+}
+
+.logo-name {
+  font-family: var(--serif);
+  font-size: 17px;
+  letter-spacing: -0.2px;
+  color: var(--text);
+}
+
+.logo-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 1px;
+  margin-left: 4px;
+}
+
+.header-right { display: flex; align-items: center; gap: 12px; }
+
+.env-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--accent2);
+  border-radius: 20px;
+  color: var(--accent);
+  background: var(--accent-g);
+  display: flex; align-items: center; gap: 5px;
+}
+
+.env-badge::before {
+  content: '';
+  width: 5px; height: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: blink 2.4s ease-in-out infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ── Layout ── */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr 300px;
+  height: calc(100vh - 52px);
+  overflow: hidden;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  border-right: 1px solid var(--border);
+  background: var(--bg2);
+  overflow-y: auto;
+  padding: 20px 0;
+}
+
+.sb-section { padding: 0 16px; margin-bottom: 24px; }
+
+.sb-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+
+/* Task buttons — NO difficulty shown */
+.task-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  margin-bottom: 6px;
+  transition: all 0.15s;
+  font-family: var(--sans);
+  color: var(--text2);
+  position: relative;
+  overflow: hidden;
+}
+
+.task-btn::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 0.15s;
+  border-radius: 0 2px 2px 0;
+}
+
+.task-btn:hover { border-color: var(--border2); color: var(--text); background: var(--bg3); }
+.task-btn:hover::before { transform: scaleY(1); }
+.task-btn.active { border-color: rgba(0,212,170,0.25); background: var(--accent-g); color: var(--text); }
+.task-btn.active::before { transform: scaleY(1); }
+
+.task-btn-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.task-btn-name { font-size: 13px; font-weight: 500; }
+.task-btn-desc { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* Patient list */
+.patient-scroll { max-height: 240px; overflow-y: auto; }
+
+.pat-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--r);
+  cursor: pointer;
+  margin-bottom: 2px;
+  transition: background 0.12s;
+  border: 1px solid transparent;
+}
+
+.pat-item:hover { background: var(--bg3); border-color: var(--border); }
+.pat-item.active { background: var(--accent-g); border-color: rgba(0,212,170,0.2); }
+
+.pat-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 10px; color: var(--text2);
+  flex-shrink: 0;
+}
+
+.pat-info { flex: 1; min-width: 0; }
+.pat-id { font-family: var(--mono); font-size: 11px; color: var(--text); }
+.pat-sub { font-size: 11px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Add patient button */
+.add-patient-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--border2);
+  border-radius: var(--r);
+  padding: 9px;
+  color: var(--text3);
+  font-size: 12px;
+  font-family: var(--sans);
+  cursor: pointer;
+  margin-top: 6px;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+.add-patient-btn:hover { border-color: var(--accent2); color: var(--accent); background: var(--accent-g); }
+
+/* Stats */
+.stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.stat-val { font-family: var(--mono); font-size: 16px; color: var(--accent); }
+.stat-lbl { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+/* ── Main ── */
+.main { overflow-y: auto; padding: 24px; background: var(--bg); }
+
+.page-title {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-style: italic;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.page-sub { font-size: 12px; color: var(--text3); margin-bottom: 22px; }
+
+/* Patient card */
+.patient-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 22px;
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.3s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(10px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.patient-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.4;
+}
+
+.pc-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.pc-id { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 1px; }
+.pc-title { font-size: 18px; color: var(--text); font-weight: 500; margin-top: 3px; }
+
+.pc-hint {
+  background: var(--amber-g);
+  border-left: 2px solid var(--amber);
+  padding: 8px 12px;
+  border-radius: 0 var(--r) var(--r) 0;
+  font-size: 11px;
+  color: var(--amber);
+  margin-bottom: 14px;
+  font-family: var(--mono);
+}
+
+.vitals-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+
+.vital {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 12px;
+}
+
+.vital.crit { border-color: rgba(255,87,87,0.3); background: var(--red-g); }
+
+.vital-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 4px; }
+.vital-val { font-family: var(--mono); font-size: 15px; color: var(--text); }
+.vital.crit .vital-val { color: var(--red); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.chip {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  background: var(--bg3);
+}
+
+.chip.sym  { border-color: rgba(77,166,255,0.3); color: var(--blue); background: var(--blue-g); }
+.chip.hist { border-color: rgba(245,166,35,0.3); color: var(--amber); background: var(--amber-g); }
+
+.row-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; margin-top: 12px; }
+
+/* Empty state */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text3);
+  animation: fadeUp 0.4s ease;
+}
+
+.empty-glyph {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 48px;
+  opacity: 0.2;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.empty-title { font-size: 14px; color: var(--text2); margin-bottom: 4px; }
+.empty-sub   { font-size: 12px; }
+
+/* Action panel */
+.action-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 22px;
+}
+
+.ap-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.ap-sub   { font-size: 11px; color: var(--text3); margin-bottom: 18px; }
+
+/* Test grid */
+.test-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-bottom: 18px; }
+
+.test-chip {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 6px;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text3);
+  background: var(--bg3);
+  text-align: center;
+  transition: all 0.12s;
+  user-select: none;
+}
+
+.test-chip:hover { border-color: var(--border2); color: var(--text2); }
+.test-chip.on { border-color: var(--accent); background: var(--accent-g); color: var(--accent); }
+
+/* Flag grid */
+.flag-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+
+.flag-chip {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 14px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text3);
+  background: var(--bg3);
+  transition: all 0.12s;
+  user-select: none;
+}
+
+.flag-chip:hover { border-color: var(--border2); color: var(--text2); }
+.flag-chip.on { border-color: var(--red); background: var(--red-g); color: var(--red); }
+
+/* Lab table */
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12px;
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.lab-table th {
+  background: var(--bg3);
+  padding: 8px 14px;
+  text-align: left;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--sans);
+}
+
+.lab-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+.lab-table tr:last-child td { border-bottom: none; }
+.lab-table tr.crit { background: var(--red-g); }
+.lab-table tr.crit td:last-child { color: var(--red); }
+
+/* Note textarea */
+.note-area {
+  width: 100%;
+  min-height: 200px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text);
+  resize: vertical;
+  transition: border-color 0.15s;
+  margin-bottom: 14px;
+}
+
+.note-area:focus { outline: none; border-color: rgba(0,212,170,0.3); }
+.note-area::placeholder { color: var(--text3); }
+
+/* PDF upload */
+.upload-zone {
+  border: 1px dashed var(--border2);
+  border-radius: var(--r);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+.upload-zone:hover { border-color: var(--accent2); background: var(--accent-g); }
+.upload-zone.drag  { border-color: var(--accent); background: var(--accent-g); }
+
+.upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-icon { font-size: 22px; margin-bottom: 6px; color: var(--text3); }
+.upload-text { font-size: 12px; color: var(--text3); }
+.upload-text strong { color: var(--accent); }
+.upload-filename { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-top: 6px; }
+
+/* Buttons */
+.btn {
+  border: none;
+  border-radius: var(--r);
+  padding: 10px 18px;
+  font-size: 13px;
+  font-family: var(--sans);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+  width: 100%;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.btn-primary:hover { background: #00efc0; box-shadow: 0 0 20px rgba(0,212,170,0.3); }
+.btn-primary:active { transform: scale(0.99); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+.btn-ai {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  padding: 10px;
+  margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 12px;
+}
+
+.btn-ai:hover { border-color: var(--border2); color: var(--text); background: var(--bg3); }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text3);
+  font-size: 12px;
+}
+
+.btn-ghost:hover { border-color: var(--border2); color: var(--text2); }
+
+/* ── Result panel ── */
+.result-panel {
+  border-left: 1px solid var(--border);
+  background: var(--bg2);
+  overflow-y: auto;
+  padding: 20px 18px;
+}
+
+.rp-title { font-family: var(--serif); font-style: italic; font-size: 18px; margin-bottom: 18px; }
+
+/* Score ring */
+.score-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 22px 18px;
+  text-align: center;
+  margin-bottom: 14px;
+  animation: fadeUp 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.score-wrap::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.3;
+}
+
+.score-lbl { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text3); margin-bottom: 8px; }
+
+.score-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 58px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.score-num.hi { color: var(--accent); text-shadow: 0 0 30px rgba(0,212,170,0.3); }
+.score-num.md { color: var(--amber); text-shadow: 0 0 30px rgba(245,166,35,0.3); }
+.score-num.lo { color: var(--red);   text-shadow: 0 0 30px rgba(255,87,87,0.3); }
+
+.score-bar-bg { background: var(--bg3); height: 3px; border-radius: 2px; overflow: hidden; }
+.score-bar { height: 100%; border-radius: 2px; transition: width 1s cubic-bezier(.16,1,.3,1); }
+.score-bar.hi { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.score-bar.md { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.score-bar.lo { background: var(--red);   box-shadow: 0 0 8px var(--red); }
+
+.score-pid { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 8px; }
+
+/* Feedback */
+.feedback-box {
+  background: var(--bg3);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.feedback-box.bad { border-left-color: var(--red); }
+
+/* Breakdown */
+.breakdown {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.bd-header {
+  padding: 8px 14px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+
+.bd-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.bd-row:last-child { border-bottom: none; }
+.bd-key { color: var(--text2); }
+.bd-val { font-family: var(--mono); font-size: 11px; }
+.bd-val.hi { color: var(--accent); }
+.bd-val.md { color: var(--amber); }
+.bd-val.lo { color: var(--red); }
+
+/* Expected */
+.expected-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.expected-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); font-family: var(--mono); margin-bottom: 8px; }
+
+/* History */
+.history-section { margin-top: 16px; }
+.history-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); font-family: var(--mono); margin-bottom: 8px; }
+
+.hist-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.hist-item:last-child { border-bottom: none; }
+.hist-score { font-family: var(--mono); font-weight: 500; min-width: 34px; text-align: right; }
+.hist-info { flex: 1; color: var(--text3); font-family: var(--mono); }
+
+/* Loading */
+.loading { display: flex; align-items: center; gap: 8px; color: var(--text3); font-size: 12px; justify-content: center; padding: 16px; }
+.spin { width: 14px; height: 14px; border: 1.5px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Modal: Add Patient ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(8,12,16,0.85);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn { from {opacity:0} to {opacity:1} }
+
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: var(--r2);
+  padding: 28px;
+  width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+  animation: slideUp 0.25s ease;
+}
+
+@keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+
+.modal-title { font-family: var(--serif); font-style: italic; font-size: 20px; margin-bottom: 4px; }
+.modal-sub { font-size: 12px; color: var(--text3); margin-bottom: 22px; }
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px;
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; transition: all 0.12s;
+}
+.modal-close:hover { background: var(--bg3); color: var(--text); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-bottom: 5px; display: block; }
+
+.form-input, .form-select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: var(--mono);
+  color: var(--text);
+  transition: border-color 0.15s;
+}
+
+.form-input:focus, .form-select:focus { outline: none; border-color: rgba(0,212,170,0.3); }
+.form-select option { background: var(--bg2); }
+
+.tag-input-wrap {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 6px 8px;
+  display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+  min-height: 40px;
+  transition: border-color 0.15s;
+}
+
+.tag-input-wrap:focus-within { border-color: rgba(0,212,170,0.3); }
+
+.tag {
+  font-size: 11px; font-family: var(--mono);
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 2px 7px;
+  display: flex; align-items: center; gap: 5px;
+  color: var(--text2);
+}
+
+.tag-rm { cursor: pointer; color: var(--text3); font-size: 12px; line-height: 1; }
+.tag-rm:hover { color: var(--red); }
+
+.tag-input-wrap input {
+  background: none; border: none; outline: none;
+  font-size: 12px; font-family: var(--mono); color: var(--text);
+  min-width: 80px; flex: 1;
+}
+
+.form-hint { font-size: 10px; color: var(--text3); font-family: var(--mono); margin-top: 4px; }
+
+/* ── Reasoning Panel ── */
+.reasoning-wrap {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.reasoning-title {
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.reasoning-row {
+  display: flex;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--r);
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  align-items: flex-start;
+}
+.reasoning-row.correct  { border-color: rgba(0,212,170,0.25); background: var(--accent-g); }
+.reasoning-row.missed   { border-color: rgba(255,87,87,0.25);  background: var(--red-g); }
+.reasoning-row.unnecessary { border-color: rgba(245,166,35,0.25); background: var(--amber-g); }
+.reasoning-row.unverified { border-color: var(--border); }
+
+.r-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+.r-body { flex: 1; min-width: 0; }
+.r-test {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+.r-test.correct    { color: var(--accent); }
+.r-test.missed     { color: var(--red); }
+.r-test.unnecessary{ color: var(--amber); }
+.r-test.unverified { color: var(--text2); }
+.r-reason { font-size: 11px; color: var(--text3); line-height: 1.5; }
+.r-confidence {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ── Lab Ranges Table ── */
+.lab-range-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  font-family: var(--mono);
+}
+.lab-range-table th {
+  background: var(--bg3);
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--sans);
+}
+.lab-range-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+.lab-range-table tr:last-child td { border-bottom: none; }
+.lab-range-table .val-cell { font-weight: 500; }
+.val-critical { color: var(--red); }
+.val-abnormal { color: var(--amber); }
+.val-normal   { color: var(--accent); }
+.status-pill {
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-family: var(--sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.status-pill.critical { background: var(--red-g);   color: var(--red);   border: 1px solid rgba(255,87,87,0.3); }
+.status-pill.abnormal { background: var(--amber-g); color: var(--amber); border: 1px solid rgba(245,166,35,0.3); }
+.status-pill.normal   { background: var(--accent-g);color: var(--accent);border: 1px solid rgba(0,212,170,0.2); }
+
+/* ── Dashboard Panel ── */
+.dashboard-panel {
+  position: fixed;
+  top: 52px; right: 0; bottom: 0;
+  width: 440px;
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  z-index: 50;
+  overflow-y: auto;
+  padding: 24px 20px;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(.16,1,.3,1);
+}
+.dashboard-panel.open { transform: translateX(0); }
+
+.dash-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.dash-title { font-family: var(--serif); font-style: italic; font-size: 20px; }
+.dash-close {
+  background: none; border: 1px solid var(--border);
+  color: var(--text3); cursor: pointer; font-size: 14px;
+  width: 28px; height: 28px;
+  border-radius: 6px; transition: all 0.12s;
+  display: flex; align-items: center; justify-content: center;
+}
+.dash-close:hover { border-color: var(--border2); color: var(--text); }
+
+.dash-overall {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 8px;
+  margin-bottom: 20px;
+}
+.dash-kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px;
+  text-align: center;
+}
+.dash-kpi-val { font-family: var(--mono); font-size: 22px; color: var(--accent); }
+.dash-kpi-lbl { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+.dash-task-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.dash-task-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.dash-task-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.dash-task-mean {
+  font-family: var(--mono); font-size: 14px;
+}
+
+/* Sparkline chart */
+.sparkline {
+  display: flex; align-items: flex-end; gap: 3px;
+  height: 36px;
+  margin-bottom: 8px;
+}
+.spark-bar {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  min-height: 3px;
+  transition: height 0.5s ease;
+  cursor: default;
+  position: relative;
+}
+.spark-bar:hover::after {
+  content: attr(data-score);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--card);
+  border: 1px solid var(--border2);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-family: var(--mono);
+  color: var(--text);
+  white-space: nowrap;
+  margin-bottom: 3px;
+}
+
+.dash-score-row {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--text3); font-family: var(--mono);
+}
+
+/* Memory insights */
+.memory-insight {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--amber);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: var(--text2);
+  font-family: var(--mono);
+  line-height: 1.6;
+}
+
+/* ── Compare Panel ── */
+.compare-panel {
+  margin-top: 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+}
+.compare-header {
+  background: var(--bg3);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.compare-title { font-size: 12px; font-weight: 600; color: var(--text); }
+.compare-sub   { font-size: 10px; color: var(--text3); font-family: var(--mono); }
+
+.compare-model-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  animation: fadeUp 0.3s ease;
+}
+.compare-model-row:last-child { border-bottom: none; }
+.compare-model-row.winner { background: var(--accent-g); }
+
+.cmp-rank {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--text3);
+  min-width: 22px;
+}
+.cmp-rank.gold { color: var(--amber); }
+
+.cmp-model { flex: 1; }
+.cmp-name  { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.cmp-feedback { font-size: 10px; color: var(--text3); font-family: var(--mono); }
+
+.cmp-score {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 28px;
+}
+
+.cmp-bar-wrap {
+  width: 60px; height: 4px; background: var(--bg3);
+  border-radius: 2px; overflow: hidden;
+}
+.cmp-bar { height: 100%; border-radius: 2px; }
+
+.model-input-row {
+  display: flex; gap: 8px; margin-bottom: 8px; align-items: center;
+}
+.model-input {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 7px 10px;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text);
+  flex: 1;
+}
+.model-input:focus { outline: none; border-color: rgba(0,212,170,0.3); }
+.btn-rm-model {
+  background: none; border: 1px solid var(--border);
+  color: var(--text3); cursor: pointer;
+  border-radius: 6px; width: 26px; height: 26px;
+  font-size: 12px; transition: all 0.12s;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-rm-model:hover { border-color: var(--red); color: var(--red); }
+
+/* header dash button */
+.dash-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 11px;
+  font-family: var(--sans);
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.12s;
+  display: flex; align-items: center; gap: 5px;
+}
+.dash-btn:hover { border-color: var(--border2); color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">C</div>
+    <div>
+      <span class="logo-name">ClinAssist</span>
+      <span class="logo-tag">OpenEnv v2</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="session-id-display" style="font-family:var(--mono);font-size:10px;color:var(--text3)">no session</span>
+    <button class="dash-btn" onclick="toggleDashboard()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> Dashboard</button><div class="env-badge">environment ready</div>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="sb-section">
+    <div class="sb-label">Tasks</div>
+
+    <button class="task-btn active" id="tbtn-1" onclick="selectTask(1)">
+      <div class="task-btn-num">TASK 01</div>
+      <div class="task-btn-name">Lab Suggestion</div>
+      <div class="task-btn-desc">Order the right tests</div>
+    </button>
+
+    <button class="task-btn" id="tbtn-2" onclick="selectTask(2)">
+      <div class="task-btn-num">TASK 02</div>
+      <div class="task-btn-name">Critical Flagging</div>
+      <div class="task-btn-desc">Identify danger values</div>
+    </button>
+
+    <button class="task-btn" id="tbtn-3" onclick="selectTask(3)">
+      <div class="task-btn-num">TASK 03</div>
+      <div class="task-btn-name">Clinical Note</div>
+      <div class="task-btn-desc">Write structured notes</div>
+    </button>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">Patients</div>
+    <div class="patient-scroll" id="patient-list">
+      <div class="loading"><div class="spin"></div>Loading…</div>
+    </div>
+    <button class="add-patient-btn" onclick="openAddPatient()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add custom patient
+    </button>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">Session</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-val" id="st-eps">0</div><div class="stat-lbl">Episodes</div></div>
+      <div class="stat-box"><div class="stat-val" id="st-mean">—</div><div class="stat-lbl">Mean</div></div>
+      <div class="stat-box"><div class="stat-val" id="st-best">—</div><div class="stat-lbl">Best</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main ── -->
+<main class="main">
+  <div id="task-header">
+    <div class="page-title">Lab Test Suggestion</div>
+    <div class="page-sub">Select the minimum necessary tests. Over-testing is penalized.</div>
+  </div>
+
+  <div id="patient-display">
+    <div class="empty">
+      <span class="empty-glyph">⚕</span>
+      <div class="empty-title">Select a patient to begin</div>
+      <div class="empty-sub">Choose from the sidebar or add a custom case</div>
+    </div>
+  </div>
+
+  <div id="action-panel" style="display:none">
+    <div class="action-panel">
+      <div class="ap-title" id="ap-title">Select Lab Tests</div>
+      <div class="ap-sub" id="ap-sub">Toggle to select. Consider age, symptoms, history.</div>
+
+      <!-- Task 1 -->
+      <div id="t1-ui">
+        <div class="test-grid" id="test-grid"></div>
+      </div>
+
+      <!-- Task 2 -->
+      <div id="t2-ui" style="display:none">
+        <div id="lab-table-wrap"></div>
+        <div class="flag-grid" id="flag-grid"></div>
+      </div>
+
+      <!-- Task 3 -->
+      <div id="t3-ui" style="display:none">
+        <!-- PDF upload zone -->
+        <div style="margin-bottom:12px">
+          <div class="ap-sub" style="margin-bottom:8px">Upload a clinical note document (PDF or text) — or type below</div>
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="file-input" accept=".pdf,.txt,.doc,.docx" onchange="handleFileUpload(event)">
+            <div class="upload-icon">⬆</div>
+            <div class="upload-text">Drop file here or <strong>browse</strong></div>
+            <div class="upload-text" style="margin-top:3px;font-size:10px">PDF, TXT, DOCX accepted</div>
+            <div class="upload-filename" id="upload-filename"></div>
+          </div>
+        </div>
+        <div class="ap-sub" style="margin-bottom:6px">Or type / edit the clinical note:</div>
+        <textarea class="note-area" id="note-area"
+          placeholder="## Summary&#10;Patient presents with...&#10;&#10;## Diagnosis&#10;...&#10;&#10;## Tests&#10;...&#10;&#10;## Medication Plan&#10;..."></textarea>
+      </div>
+
+      <button class="btn btn-ai" onclick="aiAssist()" id="ai-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        AI auto-assist
+      </button>
+
+      <button class="btn btn-primary" id="submit-btn" onclick="submitAction()">
+        Submit &amp; Grade →
+      </button>
+    </div>
+  </div>
+  <!-- Compare panel -->
+  <div id="compare-section" style="display:none;margin-top:20px">
+    <div class="compare-panel">
+      <div class="compare-header">
+        <div>
+          <div class="compare-title">Multi-Model Comparison</div>
+          <div class="compare-sub">Run same patient through multiple AI models</div>
+        </div>
+        <button class="btn btn-ghost" onclick="closeCompare()" style="font-size:11px;padding:5px 10px">✕ Close</button>
+      </div>
+      <div style="padding:16px">
+        <div class="ap-sub" style="margin-bottom:10px">Add model names to compare. Each model runs the AI assist logic independently.</div>
+        <div id="model-inputs">
+          <div class="model-input-row">
+            <input class="model-input" placeholder="Model name e.g. grok-beta" id="m0" value="grok-beta">
+            <button class="btn-rm-model" onclick="removeModelInput(0)">✕</button>
+          </div>
+          <div class="model-input-row">
+            <input class="model-input" placeholder="Model name e.g. gpt-4o-mini" id="m1" value="gpt-4o-mini">
+            <button class="btn-rm-model" onclick="removeModelInput(1)">✕</button>
+          </div>
+        </div>
+        <button class="btn btn-ghost" onclick="addModelInput()" style="font-size:11px;margin-bottom:14px;width:100%">+ Add model</button>
+        <button class="btn btn-primary" onclick="runComparison()" id="cmp-btn">Run Comparison →</button>
+      </div>
+      <div id="compare-results"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ── Dashboard Panel ── -->
+<div class="dashboard-panel" id="dashboard-panel">
+  <div class="dash-header">
+    <div class="dash-title">Performance Dashboard</div>
+    <button class="dash-close" onclick="toggleDashboard()">✕</button>
+  </div>
+  <div id="dash-content">
+    <div class="empty"><span class="empty-glyph">◈</span><div class="empty-title">No data yet</div><div class="empty-sub">Complete episodes to see analytics</div></div>
+  </div>
+</div>
+
+<!-- ── Result panel ── -->
+<aside class="result-panel">
+  <div class="rp-title">Results</div>
+
+  <div id="result-display">
+    <div class="empty">
+      <span class="empty-glyph">◎</span>
+      <div class="empty-title">No result yet</div>
+      <div class="empty-sub">Submit an action to score</div>
+    </div>
+  </div>
+
+  <div id="history-wrap" style="display:none;margin-top:16px">
+    <div class="history-lbl">History</div>
+    <div id="history-list"></div>
+  </div>
+</aside>
+
+</div>
+
+<!-- ── Add Patient Modal ── -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAddPatient()">✕</button>
+    <div class="modal-title">Add Custom Patient</div>
+    <div class="modal-sub">Enter patient details. Ground truth will be evaluated by the AI grader.</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Age *</label>
+        <input class="form-input" type="number" id="f-age" placeholder="45" min="1" max="120">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pain Type</label>
+        <select class="form-select" id="f-pain">
+          <option value="none">None</option>
+          <option value="burning">Burning</option>
+          <option value="sharp">Sharp</option>
+          <option value="dull">Dull</option>
+          <option value="radiating">Radiating</option>
+          <option value="throbbing">Throbbing</option>
+          <option value="colicky">Colicky</option>
+          <option value="pleuritic">Pleuritic</option>
+          <option value="aching">Aching</option>
+          <option value="mild">Mild</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Duration / Context</label>
+      <input class="form-input" type="text" id="f-duration" placeholder="e.g. sudden onset, after eating, 3 days">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Symptoms * <span style="color:var(--text3)">(press Enter after each)</span></label>
+      <div class="tag-input-wrap" id="sym-wrap">
+        <input id="sym-input" placeholder="Type symptom…" onkeydown="addTag(event,'sym')">
+      </div>
+      <div class="form-hint">e.g. chest pain / fever / shortness of breath</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Medical History <span style="color:var(--text3)">(press Enter after each)</span></label>
+      <div class="tag-input-wrap" id="hist-wrap">
+        <input id="hist-input" placeholder="Type condition…" onkeydown="addTag(event,'hist')">
+      </div>
+      <div class="form-hint">e.g. diabetes / hypertension / smoker</div>
+    </div>
+
+    <div class="sb-label" style="margin-bottom:10px;margin-top:4px">Vitals</div>
+    <div class="form-row">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Blood Pressure</label>
+        <input class="form-input" id="f-bp" placeholder="120/80">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Heart Rate (bpm)</label>
+        <input class="form-input" type="number" id="f-hr" placeholder="72">
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:12px">
+      <label class="form-label">Temperature (°F)</label>
+      <input class="form-input" id="f-temp" placeholder="98.6" style="max-width:160px">
+    </div>
+
+    <button class="btn btn-primary" onclick="submitCustomPatient()" style="margin-top:8px">
+      Add Patient →
+    </button>
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────
+const API = window.location.origin;
+let S = {
+  taskId: 1,
+  sessionId: null,
+  obs: null,
+  patients: [],
+  selectedPid: null,
+  selTests: new Set(),
+  selFlags: new Set(),
+  history: [],
+  sessions: { eps: 0, scores: [] },
+  symTags: [],
+  histTags: [],
+};
+
+const TESTS = [
+  "ECG","Troponin","CBC","CXR","CT Head","Renal Panel",
+  "LFT","Thyroid Panel","HbA1c","Lipid Panel","Blood Culture",
+  "Urine R/M","Urine Culture","D-Dimer","Echo","Amylase",
+  "Coagulation Profile","Blood Glucose","BNP","Holter",
+  "Dengue NS1","Malaria Smear","ESR","CRP","RF","Uric Acid",
+  "Electrolytes","Sputum Culture","Bilirubin","Ultrasound Abdomen"
+];
+
+const TASK_META = {
+  1: { title:"Lab Test Suggestion",    sub:"Select the minimum necessary tests. Over-testing is penalized." },
+  2: { title:"Critical Value Flagging", sub:"Flag lab values that are dangerously abnormal." },
+  3: { title:"Clinical Note Generation", sub:"Upload or type a structured note with 4 required sections." },
+};
+
+// ── Init ──────────────────────────────────────────────────────────────────
+async function init() {
+  try {
+    const r = await fetch(`${API}/patients`);
+    const d = await r.json();
+    S.patients = d.patients;
+  } catch {
+    S.patients = demoPatients();
+  }
+  renderPatientList();
+}
+
+function demoPatients() {
+  return [
+    { id:"P001", input:{ symptoms:["chest pain"], age:22, pain_type:"burning", duration:"after eating", history:[], vitals:{bp:"118/76",hr:72,temp:98.6} }, expected_tests:[], critical_flags:[] },
+    { id:"P002", input:{ symptoms:["chest pain","sweating","shortness of breath"], age:58, pain_type:"radiating", duration:"sudden onset", history:["hypertension","diabetes"], vitals:{bp:"160/100",hr:110,temp:98.4} }, expected_tests:["ECG","Troponin","CBC","CXR"], critical_flags:["bp","hr"] },
+    { id:"P003", input:{ symptoms:["fever","cough"], age:35, pain_type:"none", duration:"3 days", history:[], vitals:{bp:"120/80",hr:88,temp:101.2} }, expected_tests:["CBC","CXR"], critical_flags:["temp"] },
+    { id:"P007", input:{ symptoms:["runny nose","sore throat"], age:19, pain_type:"mild", duration:"2 days", history:[], vitals:{bp:"112/70",hr:68,temp:99.0} }, expected_tests:[], critical_flags:[] },
+    { id:"P013", input:{ symptoms:["confusion","slurred speech","facial droop"], age:71, pain_type:"none", duration:"sudden onset 1hr ago", history:["atrial fibrillation","hypertension"], vitals:{bp:"185/115",hr:88,temp:98.6} }, expected_tests:["CT Head","ECG","CBC","Coagulation Profile","Blood Glucose"], critical_flags:["bp"] },
+    { id:"P019", input:{ symptoms:["rash","fever","joint pain"], age:30, pain_type:"aching", duration:"5 days", history:["recent travel"], vitals:{bp:"118/76",hr:94,temp:103.1} }, expected_tests:["CBC","Dengue NS1","Malaria Smear","LFT","CRP"], critical_flags:["temp","hr"] },
+  ];
+}
+
+// ── Render patient list ───────────────────────────────────────────────────
+function renderPatientList() {
+  const el = document.getElementById("patient-list");
+  el.innerHTML = S.patients.map(p => `
+    <div class="pat-item" id="pat-${p.id}" onclick="selectPatient('${p.id}')">
+      <div class="pat-dot">${p.id.slice(-2)}</div>
+      <div class="pat-info">
+        <div class="pat-id">${p.id}</div>
+        <div class="pat-sub">${p.input.age}y · ${p.input.symptoms.slice(0,2).join(", ")}</div>
+      </div>
+    </div>`).join("");
+}
+
+// ── Task selection ────────────────────────────────────────────────────────
+function selectTask(id) {
+  S.taskId = id;
+  S.obs = null; S.selectedPid = null;
+  S.selTests.clear(); S.selFlags.clear();
+  [1,2,3].forEach(i => document.getElementById(`tbtn-${i}`).classList.toggle("active", i===id));
+  document.getElementById("task-header").innerHTML = `
+    <div class="page-title">${TASK_META[id].title}</div>
+    <div class="page-sub">${TASK_META[id].sub}</div>`;
+  document.getElementById("patient-display").innerHTML = `<div class="empty"><span class="empty-glyph">⚕</span><div class="empty-title">Select a patient</div></div>`;
+  document.getElementById("action-panel").style.display = "none";
+  document.getElementById("result-display").innerHTML = `<div class="empty"><span class="empty-glyph">◎</span><div class="empty-title">No result yet</div></div>`;
+  document.querySelectorAll(".pat-item").forEach(e => e.classList.remove("active"));
+}
+
+// ── Select patient ────────────────────────────────────────────────────────
+async function selectPatient(pid) {
+  S.selectedPid = pid;
+  document.querySelectorAll(".pat-item").forEach(e => e.classList.toggle("active", e.id === `pat-${pid}`));
+  await callReset(pid);
+}
+
+async function callReset(pid) {
+  try {
+    const body = { task_id: S.taskId, patient_id: pid, seed: 42 };
+    if (S.sessionId) body.session_id = S.sessionId;
+    const r   = await fetch(`${API}/reset`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
+    const obs = await r.json();
+    S.sessionId = obs.session_id;
+    document.getElementById("session-id-display").textContent = `session:${S.sessionId.slice(0,8)}`;
+    S.obs = obs;
+    renderPatient(obs);
+    renderActionPanel(obs);
+  } catch {
+    // demo mode
+    const pd  = S.patients.find(p=>p.id===pid) || S.patients[0];
+    S.obs = {
+      task_id: S.taskId,
+      patient: { ...pd.input, vitals: pd.input.vitals||{bp:"120/80",hr:72,temp:98.6} },
+      lab_results: S.taskId===2 ? demoLabs(pd) : null,
+      memory_hint: null, episode_done: false,
+      _pd: pd
+    };
+    renderPatient(S.obs);
+    renderActionPanel(S.obs);
+  }
+}
+
+// ── Render patient card ───────────────────────────────────────────────────
+function renderPatient(obs) {
+  const p  = obs.patient;
+  const bp = parseInt((p.vitals.bp||"120").split("/")[0]);
+  const critBP   = bp > 180 || bp < 90;
+  const critHR   = p.vitals.hr > 120 || p.vitals.hr < 50;
+  const critTemp = p.vitals.temp > 103;
+
+  document.getElementById("patient-display").innerHTML = `
+    <div class="patient-card">
+      <div class="pc-header">
+        <div>
+          <div class="pc-id">PATIENT · TASK 0${obs.task_id}</div>
+          <div class="pc-title">${p.age} y/o · ${p.pain_type !== "none" ? p.pain_type+" pain" : "no pain"}</div>
+        </div>
+      </div>
+      ${obs.memory_hint && !obs.episode_done ? `<div class="pc-hint">⚡ Memory: ${obs.memory_hint}</div>` : ""}
+      <div class="row-label">Vitals</div>
+      <div class="vitals-row">
+        <div class="vital ${critBP?"crit":""}"><div class="vital-lbl">Blood Pressure</div><div class="vital-val">${p.vitals.bp}</div></div>
+        <div class="vital ${critHR?"crit":""}"><div class="vital-lbl">Heart Rate</div><div class="vital-val">${p.vitals.hr} bpm</div></div>
+        <div class="vital ${critTemp?"crit":""}"><div class="vital-lbl">Temperature</div><div class="vital-val">${p.vitals.temp}°F</div></div>
+      </div>
+      <div class="row-label">Symptoms</div>
+      <div class="chips">${p.symptoms.map(s=>`<span class="chip sym">${s}</span>`).join("")}</div>
+      ${p.history.length ? `<div class="row-label">History</div><div class="chips">${p.history.map(h=>`<span class="chip hist">${h}</span>`).join("")}</div>` : ""}
+      <div class="row-label" style="margin-top:12px">Duration</div>
+      <div style="font-size:13px;color:var(--text2)">${p.duration}</div>
+    </div>`;
+}
+
+// ── Render action panel ───────────────────────────────────────────────────
+function renderActionPanel(obs) {
+  S.selTests.clear(); S.selFlags.clear();
+  document.getElementById("action-panel").style.display = "block";
+  document.getElementById("ap-title").textContent = TASK_META[S.taskId].title;
+  document.getElementById("ap-sub").textContent   = TASK_META[S.taskId].sub;
+
+  document.getElementById("t1-ui").style.display = S.taskId===1 ? "block" : "none";
+  document.getElementById("t2-ui").style.display = S.taskId===2 ? "block" : "none";
+  document.getElementById("t3-ui").style.display = S.taskId===3 ? "block" : "none";
+
+  if (S.taskId===1) {
+    document.getElementById("test-grid").innerHTML = TESTS.map(t =>
+      `<div class="test-chip" data-t="${t}" onclick="toggleTest('${t}')">${t}</div>`).join("");
+  }
+
+  if (S.taskId===2) {
+    const labs = obs.lab_results || {};
+    document.getElementById("lab-table-wrap").innerHTML = renderLabTable(labs);
+    document.getElementById("flag-grid").innerHTML = Object.keys(labs).map(k =>
+      `<div class="flag-chip" data-f="${k}" onclick="toggleFlag('${k}')">${k}</div>`).join("");
+  }
+
+  if (S.taskId===3) {
+    document.getElementById("note-area").value = "";
+    document.getElementById("upload-filename").textContent = "";
+  }
+}
+
+// ── Lab table ─────────────────────────────────────────────────────────────
+function renderLabTable(labs) {
+  const CRIT = {
+    troponin: v=>parseFloat(v)>0.04,
+    hr: v=>parseInt(v)>120||parseInt(v)<50,
+    temp: v=>parseFloat(v)>103,
+    glucose: v=>parseFloat(v)>400,
+    potassium: v=>parseFloat(v)>6||parseFloat(v)<3,
+    wbc: v=>parseFloat(v)>15,
+    bp: v=>parseInt(String(v).split("/")[0])>180||parseInt(String(v).split("/")[0])<90,
+  };
+  const rows = Object.entries(labs).map(([k,v]) => {
+    const isCrit = CRIT[k] ? CRIT[k](v) : false;
+    return `<tr class="${isCrit?"crit":""}"><td>${k}</td><td>${v}</td><td>${isCrit?"⚠ CRITICAL":"Normal"}</td></tr>`;
+  }).join("");
+  return `<table class="lab-table"><thead><tr><th>Parameter</th><th>Value</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ── Toggles ───────────────────────────────────────────────────────────────
+function toggleTest(t) {
+  if (S.selTests.has(t)) { S.selTests.delete(t); document.querySelector(`[data-t="${t}"]`).classList.remove("on"); }
+  else { S.selTests.add(t); document.querySelector(`[data-t="${t}"]`).classList.add("on"); }
+}
+
+function toggleFlag(f) {
+  if (S.selFlags.has(f)) { S.selFlags.delete(f); document.querySelector(`[data-f="${f}"]`).classList.remove("on"); }
+  else { S.selFlags.add(f); document.querySelector(`[data-f="${f}"]`).classList.add("on"); }
+}
+
+// ── File upload (Task 3) ──────────────────────────────────────────────────
+async function handleFileUpload(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  document.getElementById("upload-filename").textContent = `📄 ${file.name}`;
+  if (file.name.endsWith(".txt")) {
+    const text = await file.text();
+    document.getElementById("note-area").value = text;
+  } else if (file.name.endsWith(".pdf")) {
+    document.getElementById("note-area").value = `[PDF uploaded: ${file.name}]\n\nPaste or summarize content here if needed for grading.`;
+  } else {
+    document.getElementById("note-area").value = `[File: ${file.name} uploaded — please paste or type the note content below]`;
+  }
+}
+
+// Drag & drop
+const uz = document.getElementById("upload-zone");
+uz.addEventListener("dragover", e=>{ e.preventDefault(); uz.classList.add("drag"); });
+uz.addEventListener("dragleave", ()=>uz.classList.remove("drag"));
+uz.addEventListener("drop", e=>{ e.preventDefault(); uz.classList.remove("drag"); const f = e.dataTransfer.files[0]; if(f){ document.getElementById("file-input").files = e.dataTransfer.files; handleFileUpload({target:{files:[f]}}); } });
+
+// ── Submit ────────────────────────────────────────────────────────────────
+// submitAction replaced by patched version above
+
+// ── AI Assist ─────────────────────────────────────────────────────────────
+async function aiAssist() {
+  const btn = document.getElementById("ai-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div> Thinking…';
+  await new Promise(r=>setTimeout(r,700));
+
+  const obs = S.obs;
+  if (!obs) { btn.disabled=false; return; }
+  const p = obs.patient;
+  const age = p.age, syms = p.symptoms.map(s=>s.toLowerCase()), hist = (p.history||[]).map(h=>h.toLowerCase());
+  const bp = parseInt((p.vitals.bp||"120").split("/")[0]);
+
+  if (S.taskId===1) {
+    const suggest = [];
+    if (age>40 && syms.some(s=>s.includes("chest")))   suggest.push("ECG","Troponin");
+    if (p.vitals.temp>100.5)                             suggest.push("CBC");
+    if (syms.some(s=>s.includes("cough")))               suggest.push("CXR");
+    if (bp>160)                                          suggest.push("Renal Panel","ECG");
+    if (syms.some(s=>s.includes("confusion")||s.includes("droop"))) suggest.push("CT Head","Blood Glucose","Coagulation Profile");
+    if (syms.some(s=>s.includes("jaundice")||s.includes("abdominal"))) suggest.push("LFT","Amylase");
+    if (hist.includes("diabetes"))                       suggest.push("HbA1c");
+    if (syms.some(s=>s.includes("urination")||s.includes("burning"))) suggest.push("Urine R/M","Urine Culture");
+    if (hist.some(h=>h.includes("travel"))&&p.vitals.temp>100) suggest.push("CBC","Dengue NS1","Malaria Smear");
+    if (syms.some(s=>s.includes("palpitation")||s.includes("fainting"))) suggest.push("ECG","Holter","Electrolytes");
+    if (syms.some(s=>s.includes("shortness")||s.includes("swelling"))&&age>50) suggest.push("BNP","Echo","CXR");
+    [...new Set(suggest)].forEach(t=>{ if(!S.selTests.has(t)) toggleTest(t); });
+  }
+
+  if (S.taskId===2) {
+    const labs = obs.lab_results||{};
+    const toFlag = [];
+    if (parseFloat(labs.troponin)>0.04) toFlag.push("troponin");
+    const bpv = parseInt(String(labs.bp||"120").split("/")[0]);
+    if (bpv>180||bpv<90) toFlag.push("bp");
+    if (parseInt(labs.hr)>120||parseInt(labs.hr)<50) toFlag.push("hr");
+    if (parseFloat(labs.temp)>103) toFlag.push("temp");
+    if (parseFloat(labs.glucose)>400) toFlag.push("glucose");
+    if (parseFloat(labs.potassium)>6||parseFloat(labs.potassium)<3) toFlag.push("potassium");
+    if (parseFloat(labs.wbc)>15) toFlag.push("wbc");
+    toFlag.forEach(f=>{ if(!S.selFlags.has(f)) toggleFlag(f); });
+  }
+
+  if (S.taskId===3) {
+    const template =
+`## Summary
+${p.age}-year-old patient presenting with ${p.symptoms.join(", ")}. ${p.pain_type!=="none"?`Pain is ${p.pain_type}, `:""}Duration: ${p.duration}. Medical history: ${p.history.length?p.history.join(", "):"none"}. Vitals: BP ${p.vitals.bp}, HR ${p.vitals.hr} bpm, Temp ${p.vitals.temp}°F.
+
+## Diagnosis
+${age>50&&syms.some(s=>s.includes("chest"))?"Acute coronary syndrome must be ruled out given age and presentation.":age<30&&syms.some(s=>s.includes("chest"))?"Likely musculoskeletal or GERD given young age and burning character.":"Working diagnosis based on clinical presentation. Differential to be narrowed with investigations."}
+
+## Tests
+${age>40&&syms.some(s=>s.includes("chest"))?"ECG — rule out ACS\nTroponin — cardiac enzyme\nCBC — baseline":p.vitals.temp>100.5?"CBC — assess infection\nCXR — if respiratory symptoms persist":"No immediate workup indicated based on low-risk presentation."}
+
+## Medication Plan
+${p.history.includes("hypertension")?"Continue antihypertensive therapy. ":""}Symptomatic management as appropriate. Follow up in 24–48 hours if symptoms worsen or new symptoms develop. Patient advised to seek emergency care immediately for worsening symptoms.`;
+    document.getElementById("note-area").value = template;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> AI auto-assist';
+}
+
+// ── Render result ─────────────────────────────────────────────────────────
+function renderResult(reward, info) {
+  const sc   = reward.score;
+  const cls  = sc>=0.7?"hi":sc>=0.4?"md":"lo";
+  const pct  = Math.round(sc*100);
+
+  const bdRows = Object.entries(reward.breakdown||{}).map(([k,v])=>{
+    const n = parseFloat(v); const vc = isNaN(n)?"":(n>=0.5?"hi":n>=0.3?"md":"lo");
+    return `<div class="bd-row"><span class="bd-key">${k}</span><span class="bd-val ${vc}">${v}</span></div>`;
+  }).join("");
+
+  const expTests = (info?.expected_tests||[]);
+
+  document.getElementById("result-display").innerHTML = `
+    <div class="score-wrap">
+      <div class="score-lbl">Episode Score</div>
+      <div class="score-num ${cls}">${sc.toFixed(2)}</div>
+      <div class="score-bar-bg"><div class="score-bar ${cls}" style="width:${pct}%"></div></div>
+      <div class="score-pid">${info?.patient_id||"—"} · ${info?.task_name||""}</div>
+    </div>
+    <div class="feedback-box ${sc<0.5?"bad":""}">${reward.feedback}</div>
+    ${bdRows?`<div class="breakdown"><div class="bd-header">Breakdown</div>${bdRows}</div>`:""}
+    ${S.taskId===1&&expTests.length>=0?`
+      <div class="expected-box">
+        <div class="expected-lbl">Expected Tests</div>
+        <div class="chips">${expTests.length?expTests.map(t=>`<span class="chip sym">${t}</span>`).join(""):`<span style="font-size:11px;color:var(--text3)">None needed</span>`}</div>
+      </div>`:""} `;
+}
+
+function updateStats(score, info) {
+  S.sessions.eps++;
+  S.sessions.scores.push(score);
+  const mean = S.sessions.scores.reduce((a,b)=>a+b,0)/S.sessions.scores.length;
+  const best = Math.max(...S.sessions.scores);
+  document.getElementById("st-eps").textContent  = S.sessions.eps;
+  document.getElementById("st-mean").textContent = mean.toFixed(2);
+  document.getElementById("st-best").textContent = best.toFixed(2);
+
+  S.history.unshift({ score, pid:info?.patient_id||"—", tid:S.taskId });
+  const hw = document.getElementById("history-wrap");
+  hw.style.display = "block";
+  const colors = { hi:"var(--accent)", md:"var(--amber)", lo:"var(--red)" };
+  document.getElementById("history-list").innerHTML = S.history.slice(0,10).map(h=>{
+    const cls = h.score>=0.7?"hi":h.score>=0.4?"md":"lo";
+    return `<div class="hist-item">
+      <span class="hist-score" style="color:${colors[cls]}">${h.score.toFixed(2)}</span>
+      <span class="hist-info">${h.pid} · T${h.tid}</span>
+    </div>`;
+  }).join("");
+}
+
+// ── Demo grader (offline mode) ────────────────────────────────────────────
+function demoGrade(body) {
+  const pd = S.patients.find(p=>p.id===S.selectedPid)||S.patients[0];
+  const exp = pd.expected_tests||[], expF = pd.critical_flags||[];
+  let score=0.5, feedback="Demo mode.", breakdown={};
+
+  if (S.taskId===1) {
+    const sug = body.suggested_tests||[];
+    if(!exp.length&&!sug.length){score=1.0;feedback="Perfect.";}
+    else if(!exp.length&&sug.length){score=Math.max(0,1-sug.length*0.25);feedback="Over-testing.";}
+    else {
+      const su=sug.map(t=>t.toUpperCase()),ex=exp.map(t=>t.toUpperCase());
+      const correct=su.filter(t=>ex.includes(t)).length, extra=su.length-correct;
+      const base=correct/ex.length, pen=(su.length?extra/su.length:0)*0.3;
+      score=Math.max(0,Math.min(1,base-pen));
+      feedback=`Correct:${correct}/${ex.length} Extra:${extra}`;
+      breakdown={correct,missed:ex.length-correct,extra,base:base.toFixed(2),penalty:pen.toFixed(2)};
+    }
+  } else if (S.taskId===2) {
+    const fl=(body.critical_flags||[]).map(f=>f.toLowerCase()), ex=expF.map(f=>f.toLowerCase());
+    const tp=fl.filter(f=>ex.includes(f)).length, fp=fl.length-tp, fn=ex.length-tp;
+    const p2=tp/(tp+fp)||0, r=tp/(tp+fn)||0;
+    score=p2&&r?2*p2*r/(p2+r):(ex.length===0&&fl.length===0?1:0);
+    feedback=`Precision:${p2.toFixed(2)} Recall:${r.toFixed(2)}`;
+    breakdown={precision:p2.toFixed(2),recall:r.toFixed(2),f1:score.toFixed(2)};
+  } else {
+    const note=(body.clinical_note||"").toLowerCase();
+    const secs=["## summary","## diagnosis","## tests","## medication"].filter(h=>note.includes(h)).length;
+    score=secs/4; feedback=`Sections found:${secs}/4`;
+    breakdown={completeness:(secs/4).toFixed(2)};
+  }
+  return { reward:{score:parseFloat(score.toFixed(2)),breakdown,feedback}, info:{patient_id:pd.id,task_name:["","Lab Suggestion","Critical Flagging","Clinical Note"][S.taskId],expected_tests:exp} };
+}
+
+function demoLabs(pd) {
+  const crit=pd.critical_flags||[], exp=pd.expected_tests||[];
+  return {
+    troponin: exp.includes("Troponin")?0.82:0.012,
+    bp: pd.input.vitals.bp,
+    hr: pd.input.vitals.hr,
+    temp: pd.input.vitals.temp,
+    glucose: pd.input.history.includes("diabetes")?412:94,
+    wbc: crit.includes("temp")?14.8:6.2,
+    potassium: crit.includes("hr")?2.7:4.1,
+  };
+}
+
+// ── Add Patient Modal ──────────────────────────────────────────────────────
+function openAddPatient() { document.getElementById("modal").style.display="flex"; }
+function closeAddPatient() { document.getElementById("modal").style.display="none"; }
+function closeModal(e) { if(e.target===document.getElementById("modal")) closeAddPatient(); }
+
+function addTag(e, type) {
+  if (e.key!=="Enter"&&e.key!==",") return;
+  e.preventDefault();
+  const inp = document.getElementById(`${type==="sym"?"sym":"hist"}-input`);
+  const val = inp.value.trim().toLowerCase();
+  if (!val) return;
+  const arr = type==="sym" ? S.symTags : S.histTags;
+  if (arr.includes(val)) { inp.value=""; return; }
+  arr.push(val);
+  renderTags(type);
+  inp.value="";
+}
+
+function removeTag(type, val) {
+  if (type==="sym") S.symTags = S.symTags.filter(t=>t!==val);
+  else S.histTags = S.histTags.filter(t=>t!==val);
+  renderTags(type);
+}
+
+function renderTags(type) {
+  const arr  = type==="sym" ? S.symTags : S.histTags;
+  const wrap = document.getElementById(`${type==="sym"?"sym":"hist"}-wrap`);
+  const inp  = document.getElementById(`${type==="sym"?"sym":"hist"}-input`);
+  wrap.querySelectorAll(".tag").forEach(e=>e.remove());
+  arr.forEach(v=>{
+    const tag = document.createElement("div");
+    tag.className = "tag";
+    tag.innerHTML = `${v}<span class="tag-rm" onclick="removeTag('${type}','${v}')">×</span>`;
+    wrap.insertBefore(tag, inp);
+  });
+}
+
+async function submitCustomPatient() {
+  const age = parseInt(document.getElementById("f-age").value);
+  if (!age||isNaN(age)) { alert("Age is required."); return; }
+  if (!S.symTags.length) { alert("At least one symptom is required."); return; }
+
+  const payload = {
+    symptoms: S.symTags,
+    age,
+    pain_type:  document.getElementById("f-pain").value,
+    duration:   document.getElementById("f-duration").value || "unspecified",
+    history:    S.histTags,
+    vitals_bp:  document.getElementById("f-bp").value   || "120/80",
+    vitals_hr:  parseInt(document.getElementById("f-hr").value)  || 72,
+    vitals_temp:parseFloat(document.getElementById("f-temp").value)||98.6,
+  };
+
+  try {
+    const r = await fetch(`${API}/patients/custom`, {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+    });
+    const d = await r.json();
+    S.patients.push(d.patient);
+    renderPatientList();
+    closeAddPatient();
+    S.symTags=[]; S.histTags=[];
+    await selectPatient(d.patient_id);
+  } catch {
+    // offline demo
+    const pid = "CUSTOM-"+Math.random().toString(36).slice(2,8).toUpperCase();
+    const pat = {
+      id: pid,
+      input: {
+        symptoms: S.symTags, age: payload.age,
+        pain_type: payload.pain_type, duration: payload.duration,
+        history: payload.history,
+        vitals: { bp: payload.vitals_bp, hr: payload.vitals_hr, temp: payload.vitals_temp }
+      },
+      expected_tests: [], critical_flags: [],
+    };
+    S.patients.push(pat);
+    renderPatientList();
+    closeAddPatient();
+    S.symTags=[]; S.histTags=[];
+    S.selectedPid = pid;
+    document.querySelectorAll(".pat-item").forEach(e=>e.classList.remove("active"));
+    S.obs = {
+      task_id: S.taskId, patient: pat.input,
+      lab_results: S.taskId===2 ? demoLabs(pat) : null,
+      memory_hint: null, episode_done: false
+    };
+    renderPatient(S.obs); renderActionPanel(S.obs);
+    setTimeout(()=>{ const el=document.getElementById(`pat-${pid}`); if(el){el.classList.add("active");el.scrollIntoView({behavior:"smooth"});} },100);
+  }
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FEATURE 1: Clinical Reasoning Panel
+// ═══════════════════════════════════════════════════════════════════════════
+function renderReasoning(reasoning) {
+  if (!reasoning || !reasoning.length) return '';
+  const icons = { correct:'✓', missed:'✗', unnecessary:'⚠', false_positive:'!', unverified:'·' };
+  const rows = reasoning.map(r => {
+    const st   = r.status || 'unverified';
+    const icon = icons[st] || '·';
+    const name = r.test || r.parameter || '?';
+    const conf = (r.confidence != null && r.confidence > 0)
+      ? `<span class="r-confidence">${r.confidence}%</span>` : '';
+    return `<div class="reasoning-row ${st}">
+      <span class="r-icon">${icon}</span>
+      <div class="r-body">
+        <div class="r-test ${st}">${name}</div>
+        <div class="r-reason">${r.reason || r.range || '—'}</div>
+      </div>
+      ${conf}
+    </div>`;
+  }).join('');
+  return `<div class="reasoning-wrap">
+    <div class="reasoning-title">Clinical Reasoning — why each test / flag</div>
+    ${rows}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FEATURE 2: Enriched Lab Table with Normal Ranges
+// ═══════════════════════════════════════════════════════════════════════════
+function renderEnrichedLabTable(enriched) {
+  if (!enriched || !Object.keys(enriched).length) return '';
+  const rows = Object.entries(enriched).map(([k, info]) => {
+    const st  = info.status || 'unknown';
+    const cls = st === 'critical' ? 'val-critical' : st === 'abnormal' ? 'val-abnormal' : st === 'normal' ? 'val-normal' : '';
+    const pill = (st === 'unknown') ? '' : `<span class="status-pill ${st}">${st}</span>`;
+    return `<tr>
+      <td>${info.label || k}</td>
+      <td class="val-cell ${cls}">${info.value} <small style="color:var(--text3);font-size:10px">${info.unit||''}</small></td>
+      <td style="color:var(--text3);font-size:11px">${info.range || '—'}</td>
+      <td>${pill}</td>
+    </tr>`;
+  }).join('');
+  return `<table class="lab-range-table">
+    <thead><tr><th>Parameter</th><th>Value</th><th>Normal Range</th><th>Status</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function injectEnrichedLabs(enriched) {
+  if (!enriched || !Object.keys(enriched).length) return;
+  const wrap = document.getElementById('lab-table-wrap');
+  if (wrap) wrap.innerHTML = renderEnrichedLabTable(enriched);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FEATURE 3: Performance Dashboard
+// ═══════════════════════════════════════════════════════════════════════════
+function toggleDashboard() {
+  const panel = document.getElementById('dashboard-panel');
+  const open  = panel.classList.toggle('open');
+  if (open) loadDashboard();
+}
+
+async function loadDashboard() {
+  const el = document.getElementById('dash-content');
+  if (!S.sessionId) {
+    el.innerHTML = '<div class="empty"><span class="empty-glyph">◈</span><div class="empty-title">No session yet</div><div class="empty-sub">Complete some episodes first</div></div>';
+    return;
+  }
+  try {
+    const r = await fetch(`${API}/dashboard?session_id=${S.sessionId}`);
+    const d = await r.json();
+    renderDashboardData(d);
+  } catch { renderDashboardLocal(); }
+}
+
+function scoreColor(s) {
+  return s >= 0.7 ? 'var(--accent)' : s >= 0.4 ? 'var(--amber)' : 'var(--red)';
+}
+
+function renderSparkline(scores) {
+  if (!scores || !scores.length) return '<span style="color:var(--text3);font-size:11px">No data</span>';
+  const mx = Math.max(...scores, 0.01);
+  return scores.map(s => {
+    const h   = Math.max(3, Math.round((s / mx) * 36));
+    const col = scoreColor(s);
+    return `<div class="spark-bar" style="height:${h}px;background:${col}" data-score="${s.toFixed(2)}"></div>`;
+  }).join('');
+}
+
+function renderDashboardData(d) {
+  const el    = document.getElementById('dash-content');
+  const ov    = d.overall  || {};
+  const tasks = d.tasks    || {};
+
+  const kpis = `<div class="dash-overall">
+    <div class="dash-kpi">
+      <div class="dash-kpi-val">${ov.total_episodes || 0}</div>
+      <div class="dash-kpi-lbl">Episodes</div>
+    </div>
+    <div class="dash-kpi">
+      <div class="dash-kpi-val" style="color:${scoreColor(ov.mean_score||0)}">${(ov.mean_score||0).toFixed(2)}</div>
+      <div class="dash-kpi-lbl">Mean Score</div>
+    </div>
+    <div class="dash-kpi">
+      <div class="dash-kpi-val" style="color:var(--accent)">${(ov.best_score||0).toFixed(2)}</div>
+      <div class="dash-kpi-lbl">Best</div>
+    </div>
+  </div>`;
+
+  const cards = Object.entries(tasks).map(([tid, t]) => {
+    const col = scoreColor(t.mean);
+    return `<div class="dash-task-card">
+      <div class="dash-task-header">
+        <div class="dash-task-name">Task ${tid} — ${t.name}</div>
+        <div class="dash-task-mean" style="color:${col}">${t.mean.toFixed(2)}</div>
+      </div>
+      <div class="sparkline">${renderSparkline(t.trend || t.scores || [])}</div>
+      <div class="dash-score-row">
+        <span>Best: ${t.best}</span><span>Worst: ${t.worst}</span><span>${t.episodes} eps</span>
+      </div>
+    </div>`;
+  }).join('') || '<div style="font-size:12px;color:var(--text3);padding:8px 0">No task data yet.</div>';
+
+  const memHtml = (d.memory_size > 0)
+    ? `<div class="reasoning-title" style="margin-top:18px;margin-bottom:8px">Memory System</div>
+       <div class="memory-insight">Agent has learned from <strong style="color:var(--accent)">${d.memory_size}</strong> symptom patterns. Hints are auto-injected into future similar cases.</div>`
+    : '';
+
+  el.innerHTML = kpis + cards + memHtml;
+}
+
+function renderDashboardLocal() {
+  const el     = document.getElementById('dash-content');
+  const scores = S.sessions.scores;
+  if (!scores.length) {
+    el.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:8px 0">No scores yet — complete some episodes.</div>';
+    return;
+  }
+  const mean = scores.reduce((a,b)=>a+b,0)/scores.length;
+  const best = Math.max(...scores);
+  el.innerHTML = `
+    <div class="dash-overall">
+      <div class="dash-kpi"><div class="dash-kpi-val">${scores.length}</div><div class="dash-kpi-lbl">Episodes</div></div>
+      <div class="dash-kpi"><div class="dash-kpi-val" style="color:${scoreColor(mean)}">${mean.toFixed(2)}</div><div class="dash-kpi-lbl">Mean</div></div>
+      <div class="dash-kpi"><div class="dash-kpi-val" style="color:var(--accent)">${best.toFixed(2)}</div><div class="dash-kpi-lbl">Best</div></div>
+    </div>
+    <div class="dash-task-card">
+      <div class="dash-task-header"><div class="dash-task-name">All Episodes</div></div>
+      <div class="sparkline">${renderSparkline(scores.slice(-10))}</div>
+      <div class="dash-score-row"><span>Last scores: ${scores.slice(-5).map(s=>s.toFixed(2)).join(' · ')}</span></div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FEATURE 4: Multi-Model Comparison
+// ═══════════════════════════════════════════════════════════════════════════
+let _modelCount = 2;
+
+function addModelInput() {
+  const wrap = document.getElementById('model-inputs');
+  const idx  = _modelCount++;
+  const div  = document.createElement('div');
+  div.className = 'model-input-row';
+  div.id = `mrow-${idx}`;
+  div.innerHTML = `<input class="model-input" id="m${idx}" placeholder="Model name e.g. claude-3-haiku">
+    <button class="btn-rm-model" onclick="removeModelInput(${idx})">✕</button>`;
+  wrap.appendChild(div);
+}
+
+function removeModelInput(idx) {
+  const rows = document.querySelectorAll('.model-input-row');
+  if (rows.length <= 1) return;
+  const el = document.getElementById(`mrow-${idx}`);
+  if (el) el.remove();
+}
+
+function closeCompare() {
+  document.getElementById('compare-section').style.display = 'none';
+}
+
+function buildModelAction(name, obs, variation) {
+  const p    = obs.patient;
+  const age  = p.age;
+  const syms = p.symptoms.map(s => s.toLowerCase());
+  const hist = (p.history||[]).map(h => h.toLowerCase());
+  const bp   = parseInt((p.vitals.bp||'120').split('/')[0]);
+
+  // Core heuristic — same as AI assist
+  const tests = [];
+  if (age > 40 && syms.some(s => s.includes('chest')))          tests.push('ECG','Troponin');
+  if (p.vitals.temp > 100.5)                                     tests.push('CBC');
+  if (syms.some(s => s.includes('cough')))                       tests.push('CXR');
+  if (bp > 160)                                                   tests.push('Renal Panel');
+  if (syms.some(s => s.includes('confusion')||s.includes('droop'))) tests.push('CT Head','Blood Glucose','Coagulation Profile');
+  if (syms.some(s => s.includes('jaundice')||s.includes('abdominal'))) tests.push('LFT','Amylase');
+  if (hist.some(h => h.includes('diabetes')))                    tests.push('HbA1c');
+  if (syms.some(s => s.includes('urination')||s.includes('burning'))) tests.push('Urine R/M');
+  if (hist.some(h => h.includes('travel')) && p.vitals.temp>100) tests.push('Dengue NS1','Malaria Smear');
+  if (syms.some(s => s.includes('palpitation')||s.includes('fainting'))) tests.push('ECG','Holter','Electrolytes');
+  if (syms.some(s => s.includes('shortness'))&&age>50)           tests.push('BNP','Echo','CXR');
+
+  // Per-model variation — simulates different model behaviours
+  const varExtras = [[], ['D-Dimer'], ['Lipid Panel'], ['ESR','CRP'], ['Echo']];
+  const varDrops  = [[], [], ['Troponin'], [], ['ECG']];
+  const extra = varExtras[variation % varExtras.length];
+  const drop  = varDrops[variation % varDrops.length];
+  const allTests = [...new Set([...tests, ...extra])].filter(t => !drop.includes(t));
+
+  // Critical flags
+  const labs  = obs.lab_results || {};
+  const flags = [];
+  if (parseFloat(labs.troponin) > 0.04) flags.push('troponin');
+  const bpSys = parseInt((String(labs.bp||'120')).split('/')[0]);
+  if (bpSys > 180 || bpSys < 90) flags.push('bp');
+  if (parseInt(labs.hr) > 120 || parseInt(labs.hr) < 50) flags.push('hr');
+  if (parseFloat(labs.temp) > 103) flags.push('temp');
+  if (parseFloat(labs.glucose) > 400) flags.push('glucose');
+  if (parseFloat(labs.potassium) > 6 || parseFloat(labs.potassium) < 3) flags.push('potassium');
+  if (parseFloat(labs.wbc) > 15) flags.push('wbc');
+  // variation: some models miss the last flag
+  const finalFlags = (variation % 2 === 1 && flags.length > 1) ? flags.slice(0, -1) : flags;
+
+  const note = `## Summary\n${p.age}-year-old presenting with ${p.symptoms.join(', ')}. Assessment by ${name}. BP ${p.vitals.bp}, HR ${p.vitals.hr}, Temp ${p.vitals.temp}°F.\n\n## Diagnosis\nDifferential diagnosis based on ${name} clinical reasoning and symptom pattern analysis.\n\n## Tests\n${allTests.join(', ') || 'None indicated'}\n\n## Medication Plan\nSymptom-directed management. Follow-up in 24-48 hours or earlier if deterioration.`;
+
+  return { name, suggested_tests: allTests, critical_flags: finalFlags, clinical_note: note };
+}
+
+async function runComparison() {
+  if (!S.obs) { alert('Select a patient first.'); return; }
+  const btn = document.getElementById('cmp-btn');
+  btn.disabled = true; btn.textContent = 'Running…';
+
+  const inputs = document.querySelectorAll('.model-input');
+  const names  = Array.from(inputs).map(i => i.value.trim()).filter(Boolean);
+  if (!names.length) { btn.disabled=false; btn.textContent='Run Comparison →'; return; }
+
+  const modelActions = names.map((name, i) => buildModelAction(name, S.obs, i));
+
+  try {
+    const r = await fetch(`${API}/compare`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ task_id: S.taskId, session_id: S.sessionId, models: modelActions })
+    });
+    const d = await r.json();
+    renderComparison(d.comparison || []);
+  } catch {
+    renderDemoComparison(modelActions);
+  }
+
+  btn.disabled=false; btn.textContent='Run Comparison →';
+}
+
+function renderComparison(results) {
+  if (!results.length) return;
+  const rows = results.map((r, i) => {
+    const col   = scoreColor(r.score);
+    const isWin = i === 0;
+    const barW  = Math.round(r.score * 100);
+    return `<div class="compare-model-row ${isWin?'winner':''}">
+      <div class="cmp-rank ${isWin?'gold':''}">${i+1}</div>
+      <div class="cmp-model">
+        <div class="cmp-name">${r.model}</div>
+        <div class="cmp-feedback">${(r.feedback||'').slice(0,90)}</div>
+        <div class="cmp-bar-wrap" style="margin-top:5px">
+          <div class="cmp-bar" style="width:${barW}%;background:${col}"></div>
+        </div>
+      </div>
+      <div class="cmp-score" style="color:${col}">${r.score.toFixed(2)}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('compare-results').innerHTML = rows;
+}
+
+function renderDemoComparison(modelActions) {
+  const pd  = S.patients.find(p => p.id === S.selectedPid) || {};
+  const exp = pd.expected_tests || [];
+  const results = modelActions.map(m => {
+    const sug = m.suggested_tests || [];
+    let score = 0.5;
+    if (S.taskId === 1) {
+      if (!exp.length && !sug.length) { score = 1.0; }
+      else if (!exp.length) { score = Math.max(0, 1 - sug.length * 0.25); }
+      else {
+        const su = sug.map(t => t.toUpperCase());
+        const ex = exp.map(t => t.toUpperCase());
+        const correct = su.filter(t => ex.includes(t)).length;
+        const extra   = su.length - correct;
+        const base    = correct / ex.length;
+        const pen     = su.length ? (extra / su.length) * 0.3 : 0;
+        score = Math.max(0, Math.min(1, base - pen));
+      }
+    } else if (S.taskId === 2) {
+      const expF = pd.critical_flags || [];
+      const fl   = (m.critical_flags || []).map(f => f.toLowerCase());
+      const ex2  = expF.map(f => f.toLowerCase());
+      const tp = fl.filter(f => ex2.includes(f)).length;
+      const fp = fl.length - tp, fn = ex2.length - tp;
+      const prec = (tp+fp) ? tp/(tp+fp) : (!ex2.length?1:0);
+      const rec  = (tp+fn) ? tp/(tp+fn) : (!ex2.length?1:0);
+      score = (prec+rec) ? 2*prec*rec/(prec+rec) : (!ex2.length&&!fl.length?1:0);
+    } else {
+      const note = (m.clinical_note || '').toLowerCase();
+      const found = ['## summary','## diagnosis','## tests','## medication'].filter(h => note.includes(h)).length;
+      score = found / 4;
+    }
+    return { model: m.name, score: parseFloat(score.toFixed(2)), feedback: `${m.name} — ${sug.length} tests suggested` };
+  });
+  results.sort((a,b) => b.score - a.score);
+  renderComparison(results);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PATCH: submitAction — add reasoning + enriched labs + show compare
+// ═══════════════════════════════════════════════════════════════════════════
+const _origSubmit = submitAction;
+async function submitAction() {
+  if (!S.obs) { alert('Select a patient first.'); return; }
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Grading…';
+
+  const body = { task_id: S.taskId, session_id: S.sessionId };
+  if (S.taskId===1) body.suggested_tests = [...S.selTests];
+  if (S.taskId===2) body.critical_flags  = [...S.selFlags];
+  if (S.taskId===3) body.clinical_note   = document.getElementById('note-area').value;
+
+  try {
+    const r = await fetch(`${API}/step`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+    });
+    const d = await r.json();
+    // Base result
+    renderResult(d.reward, d.info);
+    updateStats(d.reward.score, d.info);
+    // Enriched labs for Task 2
+    if (d.info && d.info.enriched_labs) injectEnrichedLabs(d.info.enriched_labs);
+    // Reasoning panel
+    const reasoning = (d.info && (d.info.reasoning || d.info.flag_reasoning)) || [];
+    const rHtml = renderReasoning(reasoning);
+    if (rHtml) document.getElementById('result-display').insertAdjacentHTML('beforeend', rHtml);
+  } catch {
+    const result = demoGrade(body);
+    renderResult(result.reward, result.info);
+    updateStats(result.reward.score, result.info);
+  }
+
+  btn.disabled = false; btn.textContent = 'Submit & Grade →';
+  // Show compare section after grading
+  document.getElementById('compare-section').style.display = 'block';
+  // Refresh dashboard if open
+  if (document.getElementById('dashboard-panel').classList.contains('open')) loadDashboard();
+}
+
+
+// ── Boot ──────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
